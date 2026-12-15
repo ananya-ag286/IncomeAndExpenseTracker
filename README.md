@@ -94,7 +94,7 @@ IncomeAndExpenseTracker/
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/<ananya-ag286>/<IncomeAndExpenseTracker>.git
+   git clone https://github.com/ananya-ag286/IncomeAndExpenseTracker.git
    ```
 
 2. Navigate to the project directory:
