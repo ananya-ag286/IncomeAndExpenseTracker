@@ -50,19 +50,6 @@ IncomeAndExpenseTracker/
    ```
 4. Visit `http://localhost:8000` in your browser if using a local server.
 
-## Screenshots
-
-> Replace the placeholder paths below with actual screenshots after capturing them.
-
-- **Light Mode Dashboard (Desktop):**  
-  `![Light Mode Dashboard](screenshots/dashboard-light.png)`
-
-- **Dark Mode Dashboard (Desktop):**  
-  `![Dark Mode Dashboard](screenshots/dashboard-dark.png)`
-
-- **Mobile Responsive View:**  
-  `![Mobile View](screenshots/mobile-view.png)`
-
 ## GitHub Pages Deployment Instructions
 
 1. Create a new repository on GitHub (for example, `income-expense-tracker`).
