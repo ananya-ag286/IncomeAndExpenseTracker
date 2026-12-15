@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Income &amp; Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Income &amp; Expense Tracker</h1>
+          <p class="subtitle">Personal Finance Dashboard</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export CSV</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="btn btn-icon" aria-label="Toggle dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Financial summary">
+      <article class="summary-card card-income">
+        <div class="summary-top">
+          <span class="summary-label">Total Income</span>
+          <span class="summary-badge income-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+          </span>
+        </div>
+        <p id="totalIncome" class="summary-value income-text">$0.00</p>
+      </article>
+
+      <article class="summary-card card-expense">
+        <div class="summary-top">
+          <span class="summary-label">Total Expenses</span>
+          <span class="summary-badge expense-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+              <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+          </span>
+        </div>
+        <p id="totalExpense" class="summary-value expense-text">$0.00</p>
+      </article>
+
+      <article class="summary-card card-balance">
+        <div class="summary-top">
+          <span class="summary-label">Available Balance</span>
+          <span class="summary-badge balance-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </span>
+        </div>
+        <p id="availableBalance" class="summary-value">$0.00</p>
+      </article>
+    </section>
+
+    <main class="dashboard-layout">
+      <div class="left-column">
+        <section class="panel" aria-labelledby="formHeading">
+          <div class="panel-header">
+            <h2 id="formHeading">Add Transaction</h2>
+          </div>
+
+          <form id="transactionForm" novalidate>
+            <div class="form-group">
+              <label for="description">Description</label>
+              <input type="text" id="description" name="description" placeholder="e.g., Grocery shopping, Monthly salary" maxlength="80">
+              <small id="descriptionError" class="error-message" aria-live="polite"></small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="amount">Amount ($)</label>
+                <input type="number" id="amount" name="amount" placeholder="0.00" step="0.01" min="0.01">
+                <small id="amountError" class="error-message" aria-live="polite"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="type">Transaction Type</label>
+                <select id="type" name="type">
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+                <small id="typeError" class="error-message" aria-live="polite"></small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category"></select>
+                <small id="categoryError" class="error-message" aria-live="polite"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date">
+                <small id="dateError" class="error-message" aria-live="polite"></small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn btn-primary">Add Transaction</button>
+              <button type="button" id="cancelEditBtn" class="btn btn-secondary hidden">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="categorySummaryHeading">
+          <div class="panel-header">
+            <h2 id="categorySummaryHeading">Category-wise Expense Summary</h2>
+          </div>
+          <div id="categorySummaryList" class="category-summary-list"></div>
+        </section>
+      </div>
+
+      <section class="panel transactions-panel" aria-labelledby="transactionsHeading">
+        <div class="panel-header transactions-header">
+          <div>
+            <h2 id="transactionsHeading">Recent Transactions</h2>
+            <p id="transactionCount" class="panel-subtitle">0 transactions</p>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <div class="type-filter-group" role="group" aria-label="Filter by transaction type">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="income">Income</button>
+            <button type="button" class="filter-btn" data-filter="expense">Expenses</button>
+          </div>
+
+          <div class="filter-inputs">
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+            </select>
+
+            <input type="search" id="searchInput" placeholder="Search description..." aria-label="Search transactions by description">
+          </div>
+        </div>
+
+        <div id="statusMessage" class="status-message hidden" aria-live="polite"></div>
+
+        <div id="transactionList" class="transaction-list"></div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <h3 id="emptyStateTitle">No transactions yet</h3>
+          <p id="emptyStateText">Add your first income or expense using the form to start tracking your finances.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
