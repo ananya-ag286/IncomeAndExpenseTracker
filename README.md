@@ -8,6 +8,8 @@ A simple and responsive personal finance dashboard to manage income, track expen
 ![Responsive](https://img.shields.io/badge/Design-Responsive-2E8B57?style=flat-square)
 ![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white)
 
+**Live Demo:** [https://ananya-ag286.github.io/IncomeAndExpenseTracker/](https://ananya-ag286.github.io/IncomeAndExpenseTracker/)
+
 ## Overview
 
 Income & Expense Tracker is a browser-based personal finance management application developed using HTML5, CSS3, and Vanilla JavaScript.
@@ -166,7 +168,9 @@ Data remains available after refreshing the page in the same browser and storage
 
 ## Deployment
 
-The application can be deployed for free using GitHub Pages.
+**Live Site:** [https://ananya-ag286.github.io/IncomeAndExpenseTracker/](https://ananya-ag286.github.io/IncomeAndExpenseTracker/)
+
+The application is deployed for free using GitHub Pages.
 
 1. Push the project files to a GitHub repository.
 2. Open the repository's **Settings**.
