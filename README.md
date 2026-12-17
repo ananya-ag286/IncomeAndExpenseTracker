@@ -69,6 +69,20 @@ The dashboard includes a **Live Currency Conversion** card that converts the cur
   - If the network or API fails, the card shows a friendly status message instead of broken values, and the rest of the tracker continues working normally.
 - **Attribution & Disclaimer:** Exchange rates are sourced from [Frankfurter](https://frankfurter.dev/). Displayed conversions are indicative only and may differ from actual bank or payment-provider rates.
 
+## Screenshots
+
+### Dashboard
+![Dashboard](Screenshots/Dashboard.png)
+
+### Transaction Management
+![Transaction Management](Screenshots/Transaction.png)
+
+### Dark Mode
+![Dark Mode](Screenshots/DarkMode.png)
+
+### Responsive View
+![Responsive View](Screenshots/MobileView.png)
+
 ## Tech Stack
 
 | Technology | Purpose |
@@ -91,11 +105,11 @@ IncomeAndExpenseTracker/
 ├── script.js
 ├── README.md
 │
-└── screenshots/
-    ├── dashboard.png
-    ├── transactions.png
-    ├── dark-mode.png
-    └── mobile-view.png
+└── Screenshots/
+    ├── Dashboard.png
+    ├── Transaction.png
+    ├── DarkMode.png
+    └── MobileView.png
 ```
 
 ## Getting Started
