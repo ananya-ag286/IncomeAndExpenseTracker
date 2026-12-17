@@ -46,12 +46,28 @@ This project provides a lightweight and accessible solution for managing persona
 - View category-wise expense summaries with visual progress bars.
 
 ### Additional Features
+- Live INR to USD currency conversion using the Frankfurter API.
 - Persistent data storage using LocalStorage.
 - Dark and light theme with saved preference.
-- Export transaction records as CSV.
+- Export transaction records as CSV (INR formatted).
 - Inline form validation.
 - Responsive interface for desktop, tablet, and mobile.
 - Friendly empty states when no transactions are available.
+
+## Live Currency Conversion (Frankfurter API)
+
+The dashboard includes a **Live Currency Conversion** card that converts the current **Available Balance** from **INR (₹)** to **USD ($)** using live exchange rates.
+
+- **API Endpoint:** `https://api.frankfurter.dev/v2/rate/INR/USD`
+- **No API Key Required:** Frankfurter is a free, open-source exchange-rate API that requires no registration or API key.
+- **How It Works (`fetch` + `async/await`):**
+  - When the application loads (or when **Refresh Rate** is clicked), `fetchExchangeRate()` uses `fetch()` with `async/await` to request the latest `INR` to `USD` rate.
+  - Whenever transactions are added, edited, or deleted, the converted USD balance is recalculated immediately using the latest fetched rate in memory without making redundant API calls.
+  - Amounts are formatted using `Intl.NumberFormat` (`en-IN` for `INR` and `en-US` for `USD`).
+- **Error Handling:**
+  - The request is wrapped in `try...catch` and checks `response.ok` along with `response.json()` payload validation before applying the rate.
+  - If the network or API fails, the card shows a friendly status message instead of broken values, and the rest of the tracker continues working normally.
+- **Attribution & Disclaimer:** Exchange rates are sourced from [Frankfurter](https://frankfurter.dev/). Displayed conversions are indicative only and may differ from actual bank or payment-provider rates.
 
 ## Tech Stack
 
@@ -59,7 +75,8 @@ This project provides a lightweight and accessible solution for managing persona
 |---|---|
 | HTML5 | Semantic structure and accessible forms |
 | CSS3 | Styling, layouts, Flexbox, Grid and responsive design |
-| JavaScript (ES6+) | Application logic, DOM manipulation and event handling |
+| JavaScript (ES6+) | Application logic, Fetch API (`async/await`), DOM manipulation and event handling |
+| Frankfurter API | Live INR to USD exchange rate lookup (`https://api.frankfurter.dev/v2/rate/INR/USD`) |
 | LocalStorage | Persistent browser-side data storage |
 | Git & GitHub | Version control and project hosting |
 | GitHub Pages | Application deployment |
@@ -119,7 +136,8 @@ No additional dependencies or package installations are required.
 6. Edit or delete transactions whenever required.
 7. Use filters and search to find specific records.
 8. Export your transaction history using the CSV export option.
-9. Switch between light and dark themes using the theme toggle.
+9. View the live USD equivalent of your INR balance in the Currency Conversion card and click **Refresh Rate** anytime to fetch the latest rate.
+10. Switch between light and dark themes using the theme toggle.
 
 ## Data Storage
 
@@ -150,7 +168,7 @@ The application can be deployed for free using GitHub Pages.
 - Date-range filtering.
 - Budget limits and spending alerts.
 - Data import and backup functionality.
-- Currency conversion using a live exchange-rate API.
+- Support for selecting additional target currencies in the conversion card.
 
 ## AI Assistance Disclosure
 
