@@ -184,6 +184,3 @@ The application can be deployed for free using GitHub Pages.
 - Data import and backup functionality.
 - Support for selecting additional target currencies in the conversion card.
 
-## AI Assistance Disclosure
-
-AI tools were used for UI design ideas, debugging support, and development assistance. All HTML, CSS, and JavaScript code was reviewed, tested, and understood by the student.
