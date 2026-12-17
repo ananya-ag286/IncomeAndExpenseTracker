@@ -5,6 +5,7 @@ const CATEGORIES = {
 
 const STORAGE_KEY = 'income_expense_transactions';
 const THEME_KEY = 'income_expense_theme';
+const EXCHANGE_RATE_URL = 'https://api.frankfurter.dev/v2/rate/INR/USD';
 
 const transactionForm = document.getElementById('transactionForm');
 const formHeading = document.getElementById('formHeading');
@@ -39,11 +40,20 @@ const categoryFilterSelect = document.getElementById('categoryFilter');
 const searchInput = document.getElementById('searchInput');
 const exportCsvBtn = document.getElementById('exportCsvBtn');
 const themeToggleBtn = document.getElementById('themeToggle');
+const refreshRateBtn = document.getElementById('refreshRateBtn');
+const conversionInrBalanceEl = document.getElementById('conversionInrBalance');
+const conversionUsdBalanceEl = document.getElementById('conversionUsdBalance');
+const exchangeRateTextEl = document.getElementById('exchangeRateText');
+const conversionLoadingEl = document.getElementById('conversionLoading');
+const conversionErrorEl = document.getElementById('conversionError');
 
 let transactions = loadTransactions();
 let editingId = null;
 let currentTypeFilter = 'all';
 let statusTimeout = null;
+let currentExchangeRate = null;
+let isFetchingRate = false;
+let rateErrorMessage = '';
 
 function loadTransactions() {
   try {
@@ -67,12 +77,137 @@ function getTodayDate() {
   return `${year}-${month}-${day}`;
 }
 
+const inrFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  currencyDisplay: 'symbol',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+const usdFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  currencyDisplay: 'symbol',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
 function formatCurrency(amount) {
-  const formatted = Math.abs(amount).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-  return amount < 0 ? `-$${formatted}` : `$${formatted}`;
+  const normalized = amount === 0 ? 0 : amount;
+  return inrFormatter.format(normalized);
+}
+
+function formatUsdCurrency(amount) {
+  const normalized = amount === 0 ? 0 : amount;
+  return usdFormatter.format(normalized);
+}
+
+function getCurrentBalance() {
+  const totalIncome = transactions
+    .filter((item) => item.type === 'income')
+    .reduce((sum, item) => sum + item.amount, 0);
+
+  const totalExpense = transactions
+    .filter((item) => item.type === 'expense')
+    .reduce((sum, item) => sum + item.amount, 0);
+
+  return totalIncome - totalExpense;
+}
+
+function calculateConvertedBalance(inrAmount, exchangeRate) {
+  if (typeof exchangeRate !== 'number' || !Number.isFinite(exchangeRate) || exchangeRate <= 0) {
+    return null;
+  }
+  return inrAmount * exchangeRate;
+}
+
+function handleExchangeRateError(error) {
+  currentExchangeRate = null;
+  rateErrorMessage = 'Unable to load the live INR to USD exchange rate right now. Please try refreshing.';
+}
+
+function updateConversionCard() {
+  const balance = getCurrentBalance();
+  conversionInrBalanceEl.textContent = formatCurrency(balance);
+
+  conversionInrBalanceEl.classList.remove('income-text', 'expense-text');
+  if (balance > 0) {
+    conversionInrBalanceEl.classList.add('income-text');
+  } else if (balance < 0) {
+    conversionInrBalanceEl.classList.add('expense-text');
+  }
+
+  refreshRateBtn.disabled = isFetchingRate;
+  refreshRateBtn.classList.toggle('is-loading', isFetchingRate);
+
+  if (isFetchingRate) {
+    conversionLoadingEl.classList.remove('hidden');
+    conversionErrorEl.classList.add('hidden');
+    conversionErrorEl.textContent = '';
+    return;
+  }
+
+  conversionLoadingEl.classList.add('hidden');
+
+  if (rateErrorMessage) {
+    conversionErrorEl.textContent = rateErrorMessage;
+    conversionErrorEl.classList.remove('hidden');
+    conversionUsdBalanceEl.textContent = '--';
+    conversionUsdBalanceEl.classList.remove('income-text', 'expense-text');
+    exchangeRateTextEl.textContent = '1 INR = -- USD';
+    return;
+  }
+
+  conversionErrorEl.classList.add('hidden');
+  conversionErrorEl.textContent = '';
+
+  const convertedBalance = calculateConvertedBalance(balance, currentExchangeRate);
+  if (convertedBalance === null) {
+    conversionUsdBalanceEl.textContent = '--';
+    conversionUsdBalanceEl.classList.remove('income-text', 'expense-text');
+    exchangeRateTextEl.textContent = '1 INR = -- USD';
+    return;
+  }
+
+  conversionUsdBalanceEl.textContent = formatUsdCurrency(convertedBalance);
+  conversionUsdBalanceEl.classList.remove('income-text', 'expense-text');
+  if (convertedBalance > 0) {
+    conversionUsdBalanceEl.classList.add('income-text');
+  } else if (convertedBalance < 0) {
+    conversionUsdBalanceEl.classList.add('expense-text');
+  }
+
+  exchangeRateTextEl.textContent = `1 INR = ${currentExchangeRate.toFixed(6)} USD`;
+}
+
+async function fetchExchangeRate() {
+  if (isFetchingRate) {
+    return;
+  }
+
+  isFetchingRate = true;
+  rateErrorMessage = '';
+  updateConversionCard();
+
+  try {
+    const response = await fetch(EXCHANGE_RATE_URL);
+    if (!response.ok) {
+      throw new Error(`HTTP error ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (!data || typeof data.rate !== 'number' || !Number.isFinite(data.rate) || data.rate <= 0) {
+      throw new Error('Invalid exchange rate data.');
+    }
+
+    currentExchangeRate = data.rate;
+  } catch (error) {
+    handleExchangeRateError(error);
+  } finally {
+    isFetchingRate = false;
+    updateConversionCard();
+  }
 }
 
 function formatDate(dateString) {
@@ -246,6 +381,7 @@ function renderSummary() {
   }
 
   exportCsvBtn.disabled = transactions.length === 0;
+  updateConversionCard();
 }
 
 function renderTransactions() {
@@ -384,14 +520,15 @@ function exportToCsv() {
   }
 
   const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-  const headers = ['Date', 'Description', 'Type', 'Category', 'Amount'];
+  const headers = ['Date', 'Description', 'Type', 'Category', 'Amount (INR)'];
   const rows = sorted.map((item) => {
     const safeDescription = `"${item.description.replace(/"/g, '""')}"`;
     const safeCategory = `"${item.category.replace(/"/g, '""')}"`;
-    return [item.date, safeDescription, item.type, safeCategory, item.amount.toFixed(2)].join(',');
+    const safeAmount = `"${formatCurrency(item.amount).replace(/"/g, '""')}"`;
+    return [item.date, safeDescription, item.type, safeCategory, safeAmount].join(',');
   });
 
-  const csvContent = [headers.join(','), ...rows].join('\n');
+  const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
 
@@ -496,6 +633,7 @@ filterButtons.forEach((button) => {
 categoryFilterSelect.addEventListener('change', renderTransactions);
 searchInput.addEventListener('input', renderTransactions);
 exportCsvBtn.addEventListener('click', exportToCsv);
+refreshRateBtn.addEventListener('click', fetchExchangeRate);
 
 themeToggleBtn.addEventListener('click', () => {
   document.body.classList.toggle('dark-mode');
@@ -508,3 +646,4 @@ populateCategoryOptions(typeSelect.value);
 populateCategoryFilter();
 dateInput.value = getTodayDate();
 renderApp();
+fetchExchangeRate();
